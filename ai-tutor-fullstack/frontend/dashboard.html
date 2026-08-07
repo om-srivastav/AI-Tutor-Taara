@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tutor — Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="paper-bg"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="brand">
+    <svg class="mascot-mini" viewBox="0 0 100 100" width="38" height="38">
+      <path d="M50 6 L61 38 L96 38 L67 59 L78 92 L50 71 L22 92 L33 59 L4 38 L39 38 Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+    AI Tutor
+  </a>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="student.html">Student</a>
+    <a href="teacher.html">Teacher</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="progress.html">Progress</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="login.html">Login</a>
+  </div>
+</nav>
+
+<main class="wrap section">
+  <div class="grid-2" style="align-items:start; grid-template-columns: 1.3fr .9fr;">
+
+    <!-- AI CHAT -->
+    <section class="card pop-in" style="display:flex; flex-direction:column; height:560px;">
+      <div class="spread" style="margin-bottom:10px;">
+        <div class="row">
+          <svg viewBox="0 0 100 100" width="42" height="42" class="mascot" style="animation-duration:2.4s;">
+            <path d="M50 6 L61 38 L96 38 L67 59 L78 92 L50 71 L22 92 L33 59 L4 38 L39 38 Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <h3 style="margin:0;">Tara — Your AI Tutor</h3>
+            <span class="muted" style="font-size:.85rem; font-weight:700;" id="chat-subject-label">Mathematics · Class 3</span>
+          </div>
+        </div>
+        <button class="blob-btn ghost" style="padding:8px 16px; font-size:.85rem;" id="speak-toggle" type="button">🔊 Voice: On</button>
+      </div>
+
+      <div id="chat-window" class="stack" style="flex:1; overflow-y:auto; padding:8px 4px;">
+        <div class="chat-bubble ai">Hi! I'm Tara 🌟 Ask me anything about your subject, and I'll explain it simply!</div>
+      </div>
+
+      <form id="chat-form" class="row" style="margin-top:12px; flex-wrap:nowrap;">
+        <input id="chat-input" type="text" placeholder="Type your doubt here..." style="flex:1; border:2.5px solid var(--ink); border-radius:16px; padding:12px 16px; font-family:'Nunito'; font-size:1rem;">
+        <button class="blob-btn" style="padding:12px 20px;" type="submit">Send ➤</button>
+      </form>
+      <div class="row" style="margin-top:10px; gap:8px;">
+        <button class="badge quick-q" type="button" style="cursor:pointer; border:2px solid var(--ink);">Explain like I'm in Class 1</button>
+        <button class="badge quick-q" type="button" style="cursor:pointer; border:2px solid var(--ink);">Give me a follow-up question</button>
+      </div>
+    </section>
+
+    <!-- SIDE WIDGETS -->
+    <div class="stack">
+      <div class="card hoverable pop-in">
+        <div class="spread">
+          <h3 style="margin:0;">🔥 Streak</h3>
+          <span class="badge"><span id="d-streak">4</span> days</span>
+        </div>
+        <p class="muted" style="font-weight:700;">Keep learning today to grow your streak!</p>
+      </div>
+
+      <div class="card hoverable pop-in">
+        <h3>📺 Recommended for you</h3>
+        <p class="muted" style="font-weight:700;">Based on your last question in <span id="d-subject">Mathematics</span>.</p>
+        <div style="border:3px dashed var(--paper-line); border-radius:16px; padding:20px; text-align:center; background:#FAF7EE;">
+          <div style="font-size:1.8rem;">▶️</div>
+          <span class="muted" style="font-weight:700; font-size:.9rem;">Video embed placeholder</span>
+        </div>
+      </div>
+
+      <div class="card hoverable pop-in">
+        <h3>✅ Today's To-Do</h3>
+        <div class="stack" style="gap:10px;">
+          <label class="row"><input type="checkbox"> <span>Finish daily quiz</span></label>
+          <label class="row"><input type="checkbox"> <span>Read Chapter 4 notes</span></label>
+          <label class="row"><input type="checkbox"> <span>Watch recommended video</span></label>
+        </div>
+      </div>
+
+      <a href="progress.html" class="blob-btn sun block">See Full Progress 📊</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">Made with 💛 for little learners — AI Tutor</footer>
+
+<script src="js/app.js"></script>
+<script>
+  const session = AITutor.getSession();
+  const subj = session.subject || "Mathematics";
+  const cls = session.className || 3;
+  document.getElementById("chat-subject-label").textContent = `${subj} · Class ${cls}`;
+  document.getElementById("d-subject").textContent = subj;
+  document.getElementById("d-streak").textContent = session.streak;
+
+  /* Speech synthesis toggle (real Text-to-Speech via Web Speech API) */
+  let voiceOn = true;
+  const speakToggle = document.getElementById("speak-toggle");
+  speakToggle.addEventListener("click", ()=>{
+    voiceOn = !voiceOn;
+    speakToggle.textContent = voiceOn ? "🔊 Voice: On" : "🔇 Voice: Off";
+  });
+
+  function speak(text){
+    if(!voiceOn || !("speechSynthesis" in window)) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.95;
+    utter.pitch = 1.15;
+    window.speechSynthesis.speak(utter);
+  }
+
+  const chatWindow = document.getElementById("chat-window");
+  function addBubble(text, who){
+    const div = document.createElement("div");
+    div.className = "chat-bubble " + who + " pop-in";
+    div.textContent = text;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  /* --- Placeholder AI reply logic ---
+     Om: swap replyFor() below for a real call to your Gemini backend endpoint,
+     e.g. POST /api/ai-tutor { class, subject, message } */
+  function replyFor(message){
+    return `Great question about "${message}"! In simple words for Class ${cls}: ` +
+      `let's break it into small steps and solve it together. ` +
+      `Want a follow-up question to practice this? 😊`;
+  }
+
+  document.getElementById("chat-form").addEventListener("submit", (e)=>{
+    e.preventDefault();
+    const input = document.getElementById("chat-input");
+    const msg = input.value.trim();
+    if(!msg) return;
+    addBubble(msg, "me");
+    input.value = "";
+    setTimeout(()=>{
+      const reply = replyFor(msg);
+      addBubble(reply, "ai");
+      speak(reply);
+    }, 500);
+  });
+
+  document.querySelectorAll(".quick-q").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.getElementById("chat-input").value = btn.textContent;
+      document.getElementById("chat-form").dispatchEvent(new Event("submit"));
+    });
+  });
+</script>
+</body>
+</html>
